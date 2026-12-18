@@ -92,41 +92,64 @@
     return { select: select, tabs: tabs };
   }
 
-  var explorer = initTabs($("#workspaces"), "#ws-tabs [role=tab]", function (t) { return $("#" + t.getAttribute("aria-controls")); });
+  /* Workspace explorer — on large screens the section pins and scrolling steps through the eight workspaces */
+  var exSec = $("#workspaces"), exTrack = $(".ex-track", exSec), exProg = $(".ex-prog i", exSec);
+  var pinned = false, fromScroll = false, lockIdx = null, lockTimer = 0, exTicking = false;
+  function exTop() { return exTrack.getBoundingClientRect().top + window.scrollY; }
+  function exTotal() { return exTrack.offsetHeight - window.innerHeight; }
+  function exPos(i) { return exTop() + (i + 0.5) / 8 * exTotal(); }
+  function exGoto(i) {
+    lockIdx = i; clearTimeout(lockTimer); lockTimer = setTimeout(function () { lockIdx = null; }, 1600);
+    window.scrollTo({ top: exPos(i), behavior: reduceMotion ? "auto" : "smooth" });
+  }
+  var explorer = initTabs(exSec, "#ws-tabs [role=tab]", function (t) { return $("#" + t.getAttribute("aria-controls")); },
+    function (tab) { if (pinned && !fromScroll) exGoto(explorer.tabs.indexOf(tab)); });
   initTabs($("#roles"), "#role-list [role=tab]", function (t) { return $("#" + t.getAttribute("aria-controls")); });
 
-  // Links that jump to a given workspace tab (hero tags, role cards)
+  function evalPin() {
+    var want = window.innerWidth > 960 && window.innerHeight >= 680;
+    exSec.classList.toggle("pin", want);
+    if (want) {
+      // every workspace panel must fit inside one screen, otherwise fall back to plain tabs
+      var cur = explorer.tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || explorer.tabs[0];
+      var avail = window.innerHeight - 76 - 12, ok = true;
+      explorer.tabs.forEach(function (t) { $("#" + t.getAttribute("aria-controls")).hidden = (t !== cur) ? true : false; });
+      explorer.tabs.forEach(function (t) {
+        var p = $("#" + t.getAttribute("aria-controls")); p.hidden = false;
+        explorer.tabs.forEach(function (o) { if (o !== t) $("#" + o.getAttribute("aria-controls")).hidden = true; });
+        if ($(".ex-stick .wrap", exSec).offsetHeight > avail) ok = false;
+      });
+      explorer.tabs.forEach(function (t) { $("#" + t.getAttribute("aria-controls")).hidden = (t !== cur); });
+      if (!ok) { exSec.classList.remove("pin"); want = false; }
+    }
+    pinned = want; if (pinned) exUpdate();
+  }
+  function exUpdate() {
+    if (!pinned) return;
+    var total = exTotal(), p = total > 0 ? Math.min(Math.max((window.scrollY - exTop()) / total, 0), 1) : 0;
+    var idx = Math.min(7, Math.floor(p * 8));
+    if (exProg) exProg.parentNode.style.setProperty("--p", p.toFixed(3));
+    if (lockIdx !== null) { if (idx === lockIdx) lockIdx = null; else return; }
+    var t = explorer.tabs[idx];
+    if (t && t.getAttribute("aria-selected") !== "true") { fromScroll = true; explorer.select(t, false); fromScroll = false; }
+  }
+  window.addEventListener("scroll", function () {
+    if (!pinned || exTicking) return; exTicking = true;
+    requestAnimationFrame(function () { exTicking = false; exUpdate(); });
+  }, { passive: true });
+  window.addEventListener("resize", evalPin);
+  window.addEventListener("load", evalPin);
+  evalPin();
+
+  // Links that jump to a given workspace tab (role cards, footer)
   $$("[data-ws]").forEach(function (a) {
-    a.addEventListener("click", function () {
+    a.addEventListener("click", function (e) {
       var t = $("#tab-" + a.getAttribute("data-ws"));
-      if (t) explorer.select(t, false);
+      if (!t) return;
+      if (pinned) { e.preventDefault(); explorer.select(t, false); }   // select() scrolls to that workspace's stop
+      else explorer.select(t, false);
     });
   });
-
-
-  /* ---------- Hero: spotlight + "scattered operations -> eight workspaces -> connected" morph ---------- */
-  (function () {
-    var hero = $(".hero"), hm = $(".hm"), field = $(".hero-field"); if (!hero || !hm || !field) return;
-    var STAGES = [2600, 2600, 4800], st = 0, timer = 0, visible = true;
-    function set(i) { st = i; hm.setAttribute("data-s", String(i)); }
-    function next() {
-      clearTimeout(timer);
-      if (reduceMotion) return;
-      timer = setTimeout(function () { if (visible && !doc.hidden) set((st + 1) % 3); next(); }, STAGES[st]);
-    }
-    if (reduceMotion) { set(2); }
-    else {
-      set(0); next();
-      if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { threshold: 0.05 }).observe(hero);
-    }
-    if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-      hero.addEventListener("pointermove", function (e) {
-        var r = hero.getBoundingClientRect();
-        field.style.setProperty("--mx", (e.clientX - r.left).toFixed(0) + "px");
-        field.style.setProperty("--my", (e.clientY - r.top).toFixed(0) + "px");
-      });
-    }
-  })();
 
   /* ---------- FAQ accordion ---------- */
   $$(".qa").forEach(function (qa) {
