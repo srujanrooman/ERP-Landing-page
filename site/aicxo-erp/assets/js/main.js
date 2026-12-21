@@ -462,13 +462,13 @@
       .finally(function () { btn.disabled = false; });
   });
 
-  /* ---------- Scroll-driven AI-native Workflow Studio (no manual clicks) ---------- */
-  var ovSec = $("#overview"), ovTrack = $(".ov-track", ovSec), studio = $("[data-wf-studio]", ovSec);
-  if (ovSec && ovTrack && studio) {
+  /* ---------- Scroll-driven 3D Floating Book-Spread Workflow Deck ---------- */
+  var ovSec = $("#overview"), ovTrack = $(".ov-track", ovSec), deckEl = $("[data-wf-deck]", ovSec);
+  if (ovSec && ovTrack && deckEl) {
     var STAGES = [
       {
-        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 0,
-        n: "01", icon: "#i-doc", label: "Material Request", shortAgent: "Bhandari",
+        flow: "buying", flowLabel: "Buying workflow", flowTotal: 6,
+        n: "01", icon: "#i-doc", label: "Material Request",
         agent: "Bhandari · Stock AI", role: "Checks stock & reorder thresholds", avatar: "B", color: "#EB9288",
         status: "Draft · Internal demand",
         desc: "Captures internal demand when stock dips below threshold or a project needs items, before suppliers are contacted.",
@@ -477,8 +477,8 @@
         aiText: "Bhandari checks Main Store balances and open Stock Entries so teams only request items that are genuinely short."
       },
       {
-        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 1,
-        n: "02", icon: "#i-mail", label: "Request for Quotation", shortAgent: "Ask BOS",
+        flow: "buying", flowLabel: "Buying workflow", flowTotal: 6,
+        n: "02", icon: "#i-mail", label: "Request for Quotation",
         agent: "Ask BOS · Procurement", role: "Matches items to past suppliers", avatar: "✦", color: "#F49426",
         status: "Sent to 3 suppliers",
         desc: "Sends item specifications and quantities to shortlisted suppliers to collect comparable pricing.",
@@ -487,8 +487,8 @@
         aiText: "Ask BOS surfaces verified suppliers from past Purchase Orders and flags RFQs still awaiting vendor quotes."
       },
       {
-        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 2,
-        n: "03", icon: "#i-quote", label: "Supplier Quotation", shortAgent: "Lekha",
+        flow: "buying", flowLabel: "Buying workflow", flowTotal: 6,
+        n: "03", icon: "#i-quote", label: "Supplier Quotation",
         agent: "Lekha · Accounts AI", role: "Compares unit rates & tax terms", avatar: "L", color: "#F9D460",
         status: "Comparing 2 quotes",
         desc: "Records vendor rates, lead times and tax breakdowns side by side before committing an order.",
@@ -497,8 +497,8 @@
         aiText: "Lekha highlights unit-rate differences and tax breakdowns across quotes against your recent Purchase Invoices."
       },
       {
-        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 3,
-        n: "04", icon: "#i-order", label: "Purchase Order", shortAgent: "Nidhi",
+        flow: "buying", flowLabel: "Buying workflow", flowTotal: 6,
+        n: "04", icon: "#i-order", label: "Purchase Order",
         agent: "Nidhi · Billing AI", role: "Tracks commitments & approvals", avatar: "N", color: "#7DCA86",
         status: "To Receive & Bill",
         desc: "Confirms approved quantities, pricing and delivery schedule with the selected supplier.",
@@ -507,8 +507,8 @@
         aiText: "Nidhi and Sahay surface pending order approvals, committed spend and upcoming supplier delivery dates."
       },
       {
-        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 4,
-        n: "05", icon: "#i-receipt", label: "Purchase Receipt", shortAgent: "Bhandari",
+        flow: "buying", flowLabel: "Buying workflow", flowTotal: 6,
+        n: "05", icon: "#i-receipt", label: "Purchase Receipt",
         agent: "Bhandari · Stock AI", role: "Reconciles received stock & batches", avatar: "B", color: "#EB9288",
         status: "Received · 100%",
         desc: "Logs incoming goods into the warehouse, updates stock balances and links deliveries to the Purchase Order.",
@@ -517,8 +517,8 @@
         aiText: "Bhandari flags short deliveries against the Purchase Order and links Serial & Batch or Quality Inspection records."
       },
       {
-        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 5,
-        n: "06", icon: "#i-invoice", label: "Purchase Invoice", shortAgent: "Lekha",
+        flow: "buying", flowLabel: "Buying workflow", flowTotal: 6,
+        n: "06", icon: "#i-invoice", label: "Purchase Invoice",
         agent: "Lekha & Nidhi · Finance AI", role: "3-way matches PO, Receipt & Bill", avatar: "L", color: "#F9D460",
         status: "Matched · Ready to pay",
         desc: "Records supplier billing against the Purchase Order and Receipt for clean accounts payable tracking.",
@@ -527,8 +527,8 @@
         aiText: "Lekha verifies billed quantities against the Purchase Order and Receipt while Nidhi groups upcoming Net 30 payables."
       },
       {
-        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 0,
-        n: "01", icon: "#i-user", label: "Customer", shortAgent: "Ask BOS",
+        flow: "selling", flowLabel: "Selling workflow", flowTotal: 4,
+        n: "01", icon: "#i-user", label: "Customer",
         agent: "Ask BOS · Selling", role: "Unifies customer orders & balances", avatar: "✦", color: "#F49426",
         status: "Active account",
         desc: "Centralises customer profiles, contacts and order history at the start of every sales cycle.",
@@ -537,8 +537,8 @@
         aiText: "Ask BOS pulls active Quotations and Sales Orders while Nidhi checks for any overdue customer balances."
       },
       {
-        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 1,
-        n: "02", icon: "#i-quote", label: "Quotation", shortAgent: "Ask BOS",
+        flow: "selling", flowLabel: "Selling workflow", flowTotal: 4,
+        n: "02", icon: "#i-quote", label: "Quotation",
         agent: "Ask BOS · Pricing", role: "Drafts proposals & tracks expiry", avatar: "✦", color: "#F49426",
         status: "Open · Valid 14d",
         desc: "Prepares itemised proposals with customer pricing, validity dates and commercial terms.",
@@ -547,8 +547,8 @@
         aiText: "Ask BOS references previous customer orders for pricing and highlights open Quotations nearing their valid-till date."
       },
       {
-        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 2,
-        n: "03", icon: "#i-order", label: "Sales Order", shortAgent: "Bhandari",
+        flow: "selling", flowLabel: "Selling workflow", flowTotal: 4,
+        n: "03", icon: "#i-order", label: "Sales Order",
         agent: "Bhandari · Stock AI", role: "Checks stock against demand", avatar: "B", color: "#EB9288",
         status: "To Deliver and Bill",
         desc: "Commits confirmed customer demand and tracks delivery and billing status across warehouses.",
@@ -557,8 +557,8 @@
         aiText: "Bhandari verifies warehouse availability against order quantities and surfaces Overdue or To Deliver and Bill orders."
       },
       {
-        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 3,
-        n: "04", icon: "#i-truck", label: "Delivery Note", shortAgent: "Nidhi",
+        flow: "selling", flowLabel: "Selling workflow", flowTotal: 4,
+        n: "04", icon: "#i-truck", label: "Delivery Note",
         agent: "Bhandari & Nidhi · Fulfilment", role: "Confirms dispatch & billing readiness", avatar: "N", color: "#7DCA86",
         status: "Dispatched · Ready to bill",
         desc: "Records dispatched items, updates warehouse stock and prepares the order for customer billing.",
@@ -568,119 +568,147 @@
       }
     ];
 
-    var flowLabelEl = $("[data-wf-flow-label]", studio);
-    var flowSubEl = $("[data-wf-flow-sub]", studio);
-    var counterEl = $("[data-wf-counter]", studio);
-    var nodesEl = $("[data-wf-nodes]", studio);
-    var progEl = $("[data-wf-progress]", studio);
-    var pulseEl = $("[data-wf-pulse]", studio);
-    var recTypeEl = $("[data-wf-rec-type]", studio);
-    var recStatusEl = $("[data-wf-rec-status]", studio);
-    var titleEl = $("[data-wf-title]", studio);
-    var descEl = $("[data-wf-desc]", studio);
-    var sampleEl = $("[data-wf-sample]", studio);
-    var avatarEl = $("[data-wf-avatar]", studio);
-    var agentEl = $("[data-wf-agent]", studio);
-    var roleEl = $("[data-wf-role]", studio);
-    var qEl = $("[data-wf-q]", studio);
-    var aEl = $("[data-wf-a]", studio);
+    var flowBadgeEl = $("[data-wf-flow-badge]", ovSec);
+    var flowLabelEl = $("[data-wf-flow-label]", ovSec);
+    var counterEl = $("[data-wf-counter]", ovSec);
+    var spineEl = $("[data-wf-spine]", ovSec);
+    var turnHintEl = $("[data-wf-turn-hint]", ovSec);
+    var N = STAGES.length;
 
-    var renderedFlow = "";
-    var lastGlobalIdx = -1;
-    var ovPinned = false;
-    var ovTicking = false;
-
-    function renderFlowNodes(flow) {
-      renderedFlow = flow;
-      nodesEl.innerHTML = "";
-      STAGES.filter(function (s) { return s.flow === flow; }).forEach(function (st) {
-        var li = doc.createElement("li");
-        li.className = "wf-node";
-        li.innerHTML = '<span class="wf-node-n">' + st.n + '</span><span class="wf-node-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="' + st.icon + '"/></svg></span><span class="wf-node-t">' + st.label + '</span><span class="wf-node-ag">' + st.shortAgent + '</span>';
-        nodesEl.appendChild(li);
-      });
-    }
-
-    function applyStage(globalIdx, flowProgress) {
-      var st = STAGES[globalIdx];
-      studio.setAttribute("data-active-flow", st.flow);
-      if (renderedFlow !== st.flow) renderFlowNodes(st.flow);
-
-      var pct = Math.max(0, Math.min(flowProgress, 1));
-      progEl.style.transform = "scaleX(" + pct.toFixed(3) + ")";
-      if (pulseEl) pulseEl.style.left = (pct * 100).toFixed(2) + "%";
-
-      if (globalIdx === lastGlobalIdx) return;
-      lastGlobalIdx = globalIdx;
-
-      flowLabelEl.textContent = st.flowLabel;
-      flowSubEl.textContent = st.flowSub;
-      counterEl.textContent = (globalIdx < 9 ? "0" : "") + (globalIdx + 1) + " / " + STAGES.length;
-
-      var nodeEls = $$(".wf-node", nodesEl);
-      nodeEls.forEach(function (el, i) {
-        el.classList.toggle("is-active", i === st.flowIdx);
-        el.classList.toggle("is-done", i < st.flowIdx);
-      });
-
-      recTypeEl.textContent = (st.flow === "buying" ? "Buying · " : "Selling · ") + st.n + " / 0" + st.flowTotal;
-      recStatusEl.textContent = st.status;
-      titleEl.textContent = st.n + " · " + st.label;
-      descEl.textContent = st.desc;
-      sampleEl.innerHTML = st.sample.map(function (kv) {
-        return '<div class="wf-rec-kv"><span>' + kv[0] + '</span><b>' + kv[1] + '</b></div>';
+    // Build all 10 floating book-spread folios + spine ticks
+    var folios = STAGES.map(function (st, i) {
+      var art = doc.createElement("article");
+      art.className = "wf-folio";
+      art.setAttribute("data-flow", st.flow);
+      var kvHtml = st.sample.map(function (kv) {
+        return '<div class="wf-kv"><span>' + kv[0] + '</span><b>' + kv[1] + '</b></div>';
       }).join("");
+      art.innerHTML =
+        '<div class="wf-page-l">' +
+          '<div class="wf-page-top">' +
+            '<span class="wf-page-tag">' + (st.flow === "buying" ? "Buying" : "Selling") + ' · ' + st.n + ' / 0' + st.flowTotal + '</span>' +
+            '<span class="wf-page-num">' + st.n + '</span>' +
+          '</div>' +
+          '<div class="wf-page-title-row">' +
+            '<span class="wf-page-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="' + st.icon + '"/></svg></span>' +
+            '<h3>' + st.label + '</h3>' +
+          '</div>' +
+          '<span class="wf-page-status">' + st.status + '</span>' +
+          '<p class="wf-page-desc">' + st.desc + '</p>' +
+          '<div class="wf-page-kv">' + kvHtml + '</div>' +
+        '</div>' +
+        '<div class="wf-page-r">' +
+          '<div class="wf-cop-head">' +
+            '<span class="wf-cop-avatar" style="background:' + st.color + '">' + st.avatar + '</span>' +
+            '<div><strong class="wf-cop-agent">' + st.agent + '</strong><span class="wf-cop-role">' + st.role + '</span></div>' +
+            '<span class="wf-ai-live"><i></i>AI Active</span>' +
+          '</div>' +
+          '<div class="wf-cop-body">' +
+            '<span class="wf-cop-eyebrow">BOS AI Insight</span>' +
+            '<strong class="wf-cop-title">' + st.aiTitle + '</strong>' +
+            '<p class="wf-cop-text">' + st.aiText + '</p>' +
+          '</div>' +
+          '<div class="wf-cop-meta"><span>AICXO ERP · Demonstration record</span><span>Page ' + (i < 9 ? "0" : "") + (i + 1) + ' of ' + N + '</span></div>' +
+        '</div>';
+      deckEl.appendChild(art);
 
-      avatarEl.textContent = st.avatar;
-      avatarEl.style.background = st.color;
-      agentEl.textContent = st.agent;
-      roleEl.textContent = st.role;
-      qEl.textContent = st.aiTitle;
-      aEl.textContent = st.aiText;
+      var tick = doc.createElement("i");
+      tick.setAttribute("data-flow", st.flow);
+      spineEl.appendChild(tick);
+
+      return art;
+    });
+    var ticks = $$("i", spineEl);
+
+    var targetP = 0, curP = 0, rafId = 0, lastActive = -1;
+    var isCompact = false;
+
+    function computeTarget() {
+      var top = ovTrack.getBoundingClientRect().top;
+      var total = ovTrack.offsetHeight - window.innerHeight;
+      targetP = total > 0 ? Math.min(Math.max(-top / total, 0), 1) : 0;
     }
 
-    function ovTop() { return ovTrack.getBoundingClientRect().top + window.scrollY; }
-    function ovTotal() { return ovTrack.offsetHeight - window.innerHeight; }
+    function renderDeck(p) {
+      var pos = p * (N - 1);
+      var activeIdx = Math.min(N - 1, Math.max(0, Math.round(pos)));
 
-    function ovEval() {
-      var want = window.innerWidth > 960 && window.innerHeight >= 680;
-      ovSec.classList.toggle("pin", want);
-      if (want) {
-        var avail = window.innerHeight - 76 - 12;
-        if ($(".ov-stick .wrap", ovSec).offsetHeight > avail) {
-          ovSec.classList.remove("pin");
-          want = false;
+      if (activeIdx !== lastActive) {
+        lastActive = activeIdx;
+        var st = STAGES[activeIdx];
+        flowLabelEl.textContent = st.flowLabel;
+        flowBadgeEl.classList.toggle("is-selling", st.flow === "selling");
+        counterEl.textContent = (activeIdx < 9 ? "0" : "") + (activeIdx + 1) + " / " + N;
+        ticks.forEach(function (tk, k) {
+          tk.classList.toggle("is-active", k === activeIdx);
+          tk.classList.toggle("is-done", k < activeIdx);
+        });
+        if (turnHintEl) {
+          turnHintEl.textContent = activeIdx >= N - 1 ? "All 10 stages explored · Keep scrolling ↓" : "Scroll to turn pages ↓";
         }
       }
-      ovPinned = want;
-      ovUpdate();
+
+      folios.forEach(function (el, i) {
+        var diff = i - pos;
+        var z = 30 - Math.round(Math.abs(diff) * 2);
+        if (diff < 0) {
+          var t = Math.min(1.2, -diff);
+          if (reduceMotion) {
+            el.style.transform = "translate3d(0,0,0)";
+            el.style.opacity = t < 0.5 ? "1" : "0";
+          } else if (isCompact) {
+            // Vertical book-page flip upwards on mobile/tablet
+            el.style.transform = "translate3d(0," + (-t * 24).toFixed(2) + "%," + (-t * 140).toFixed(1) + "px) rotateX(" + (t * 78).toFixed(2) + "deg)";
+            el.style.opacity = Math.max(0, 1 - t * 1.18).toFixed(3);
+          } else {
+            // 3D book page turning open to the left on desktop
+            el.style.transform = "translate3d(" + (-t * 34).toFixed(2) + "%,0," + (-t * 140).toFixed(1) + "px) rotateY(" + (-t * 96).toFixed(2) + "deg)";
+            el.style.opacity = Math.max(0, 1 - t * 1.15).toFixed(3);
+          }
+          el.style.zIndex = String(z + (t < 0.5 ? 2 : -10));
+        } else {
+          var d = Math.min(4.2, diff);
+          if (reduceMotion) {
+            el.style.transform = "translate3d(0,0,0)";
+            el.style.opacity = d < 0.5 ? "1" : "0";
+          } else {
+            var yStep = isCompact ? 18 : 26;
+            el.style.transform = "translate3d(0," + (d * yStep).toFixed(1) + "px," + (-d * 115).toFixed(1) + "px) rotateX(" + (-d * 3.8).toFixed(2) + "deg) scale(" + Math.max(0.75, 1 - d * 0.052).toFixed(3) + ")";
+            el.style.opacity = diff > 3.2 ? "0" : Math.max(0, 1 - d * 0.24).toFixed(3);
+          }
+          el.style.zIndex = String(z);
+        }
+      });
     }
 
-    function ovUpdate() {
-      var p = 0;
-      if (ovPinned) {
-        var total = ovTotal();
-        p = total > 0 ? Math.min(Math.max((window.scrollY - ovTop()) / total, 0), 1) : 0;
-      } else {
-        var r = ovSec.getBoundingClientRect();
-        var span = r.height + window.innerHeight * 0.4;
-        p = span > 0 ? Math.min(Math.max((window.innerHeight * 0.7 - r.top) / span, 0), 1) : 0;
+    function tick() {
+      rafId = 0;
+      var delta = targetP - curP;
+      if (reduceMotion || Math.abs(delta) < 0.0005) {
+        curP = targetP;
+        renderDeck(curP);
+        return;
       }
-      var idx = Math.min(STAGES.length - 1, Math.floor(p * STAGES.length));
-      var st = STAGES[idx];
-      var segStart = (idx - st.flowIdx) / STAGES.length;
-      var segSpan = st.flowTotal / STAGES.length;
-      var flowP = segSpan > 0 ? (p - segStart) / segSpan : 0;
-      applyStage(idx, flowP);
+      curP += delta * 0.16;
+      renderDeck(curP);
+      rafId = requestAnimationFrame(tick);
     }
 
-    window.addEventListener("scroll", function () {
-      if (ovTicking) return;
-      ovTicking = true;
-      requestAnimationFrame(function () { ovTicking = false; ovUpdate(); });
-    }, { passive: true });
-    window.addEventListener("resize", ovEval);
-    window.addEventListener("load", ovEval);
-    ovEval();
+    function onOvScroll() {
+      computeTarget();
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    function onOvResize() {
+      isCompact = window.innerWidth <= 860;
+      computeTarget();
+      curP = targetP;
+      renderDeck(curP);
+    }
+
+    window.addEventListener("scroll", onOvScroll, { passive: true });
+    window.addEventListener("resize", onOvResize);
+    window.addEventListener("load", onOvResize);
+    onOvResize();
   }
 })();
