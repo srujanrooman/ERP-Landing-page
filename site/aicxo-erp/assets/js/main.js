@@ -462,228 +462,168 @@
       .finally(function () { btn.disabled = false; });
   });
 
-  /* ---------- Interactive AI-native Workflow Studio ---------- */
-  var studio = $("[data-wf-studio]");
-  if (studio) {
-    var FLOW_DATA = {
-      buying: [
-        {
-          n: "01", icon: "#i-doc", label: "Material Request", shortAgent: "Bhandari",
-          agent: "Bhandari · Stock AI", role: "Checks stock & reorder thresholds", avatar: "B", color: "#EB9288",
-          status: "Draft · Internal demand",
-          desc: "Captures internal demand when stock dips below threshold or a project needs items, before suppliers are contacted.",
-          sample: [["Record", "MR-2026-0412"], ["Item group", "Raw Materials"], ["Warehouse", "Main Store"], ["Target", "3 days"]],
-          prompts: [
-            { q: "Check stock before raising MR", a: "Bhandari checked Main Store balances and found 2 items below safety stock, with no open Stock Entries in transit." },
-            { q: "Consolidate open requests", a: "Ask BOS grouped 3 pending Material Requests into one procurement batch so you can issue a single RFQ." }
-          ]
-        },
-        {
-          n: "02", icon: "#i-mail", label: "Request for Quotation", shortAgent: "Ask BOS",
-          agent: "Ask BOS · Procurement", role: "Matches items to past suppliers", avatar: "✦", color: "#F49426",
-          status: "Sent to 3 suppliers",
-          desc: "Sends item specifications and quantities to shortlisted suppliers to collect comparable pricing.",
-          sample: [["Record", "RFQ-2026-0198"], ["Suppliers", "3 invited"], ["Responses", "2 received"], ["From", "MR-2026-0412"]],
-          prompts: [
-            { q: "Who supplied this item before?", a: "BOS surfaced 3 verified suppliers from recent Purchase Orders with an average 4-day lead time." },
-            { q: "Follow up pending quotes", a: "Ask BOS flagged 1 supplier yet to respond to RFQ-2026-0198 ahead of tomorrow's deadline." }
-          ]
-        },
-        {
-          n: "03", icon: "#i-quote", label: "Supplier Quotation", shortAgent: "Lekha",
-          agent: "Lekha · Accounts AI", role: "Compares unit rates & tax terms", avatar: "L", color: "#F9D460",
-          status: "Comparing 2 quotes",
-          desc: "Records vendor rates, lead times and tax breakdowns side by side before committing an order.",
-          sample: [["Record", "SQ-2026-0305"], ["Best rate", "₹1,42,000"], ["Variance", "-3.2% vs last"], ["Lead time", "4 business days"]],
-          prompts: [
-            { q: "Compare quotes by rate & lead time", a: "Lekha compared both Supplier Quotations: Quote B is 3.2% lower than your last Purchase Invoice with identical tax terms." },
-            { q: "Check price variance", a: "Ask BOS confirmed unit pricing sits within your historical 90-day procurement band." }
-          ]
-        },
-        {
-          n: "04", icon: "#i-order", label: "Purchase Order", shortAgent: "Nidhi",
-          agent: "Nidhi · Billing AI", role: "Tracks commitments & approvals", avatar: "N", color: "#7DCA86",
-          status: "To Receive & Bill",
-          desc: "Confirms approved quantities, pricing and delivery schedule with the selected supplier.",
-          sample: [["Record", "PO-2026-0184"], ["Supplier", "Apex Industrial"], ["Order value", "₹1,42,000"], ["Approval", "Cleared · Sahay"]],
-          prompts: [
-            { q: "Show open POs pending receipt", a: "Nidhi lists PO-2026-0184 among 4 active Purchase Orders scheduled for warehouse delivery this week." },
-            { q: "Verify approval & budget", a: "Sahay and Nidhi confirm HR/procurement approval is recorded and within the monthly category budget." }
-          ]
-        },
-        {
-          n: "05", icon: "#i-receipt", label: "Purchase Receipt", shortAgent: "Bhandari",
-          agent: "Bhandari · Stock AI", role: "Reconciles received stock & batches", avatar: "B", color: "#EB9288",
-          status: "Received · 100%",
-          desc: "Logs incoming goods into the warehouse, updates stock balances and links deliveries to the Purchase Order.",
-          sample: [["Record", "PR-2026-0229"], ["Matched PO", "PO-2026-0184"], ["Qty status", "Full delivery"], ["Quality", "Inspection passed"]],
-          prompts: [
-            { q: "Spot partial or short deliveries", a: "Bhandari verified all line items on PR-2026-0229 match PO-2026-0184 with zero shortage." },
-            { q: "Link batch & quality checks", a: "BOS attached Serial & Batch numbers and Quality Inspection parameters directly to this receipt." }
-          ]
-        },
-        {
-          n: "06", icon: "#i-invoice", label: "Purchase Invoice", shortAgent: "Lekha",
-          agent: "Lekha & Nidhi · Finance AI", role: "3-way matches PO, Receipt & Bill", avatar: "L", color: "#F9D460",
-          status: "Matched · Ready to pay",
-          desc: "Records supplier billing against the Purchase Order and Receipt for clean accounts payable tracking.",
-          sample: [["Record", "PINV-2026-0511"], ["3-way match", "PO + PR + Inv"], ["Net payable", "₹1,42,000"], ["Due date", "Net 30"]],
-          prompts: [
-            { q: "Verify 3-way match status", a: "Lekha confirmed quantities and rates on PINV-2026-0511 match PO-2026-0184 and PR-2026-0229." },
-            { q: "Summarise upcoming payables", a: "Nidhi scheduled this invoice in the Net 30 payables summary with zero duplicate-bill warnings." }
-          ]
-        }
-      ],
-      selling: [
-        {
-          n: "01", icon: "#i-user", label: "Customer", shortAgent: "Ask BOS",
-          agent: "Ask BOS · Selling", role: "Unifies customer orders & balances", avatar: "✦", color: "#F49426",
-          status: "Active account",
-          desc: "Centralises customer profiles, contacts and order history at the start of every sales cycle.",
-          sample: [["Customer", "Metro Retail Ltd"], ["Open orders", "2 active"], ["Credit status", "In good standing"], ["Workspace", "Selling"]],
-          prompts: [
-            { q: "Summarise customer open orders", a: "Ask BOS pulled 1 active Quotation and 1 Sales Order in progress for Metro Retail Ltd." },
-            { q: "Check overdue receivables", a: "Nidhi confirmed zero overdue invoices on this customer account." }
-          ]
-        },
-        {
-          n: "02", icon: "#i-quote", label: "Quotation", shortAgent: "Ask BOS",
-          agent: "Ask BOS · Pricing", role: "Drafts proposals & tracks expiry", avatar: "✦", color: "#F49426",
-          status: "Open · Valid 14d",
-          desc: "Prepares itemised proposals with customer pricing, validity dates and commercial terms.",
-          sample: [["Record", "QTN-2026-0891"], ["Quote total", "₹2,85,000"], ["Valid until", "14 days"], ["Linked to", "Metro Retail Ltd"]],
-          prompts: [
-            { q: "Draft quote from past order", a: "BOS pre-filled item codes and standard customer pricing from Metro Retail's previous accepted order." },
-            { q: "Check expiring quotations", a: "Ask BOS highlights open Quotations expiring within 7 days so sales teams can follow up." }
-          ]
-        },
-        {
-          n: "03", icon: "#i-order", label: "Sales Order", shortAgent: "Bhandari",
-          agent: "Bhandari · Stock AI", role: "Checks stock against demand", avatar: "B", color: "#EB9288",
-          status: "To Deliver and Bill",
-          desc: "Commits confirmed customer demand and tracks delivery and billing status across warehouses.",
-          sample: [["Record", "SO-2026-0744"], ["From quote", "QTN-2026-0891"], ["Stock check", "Available"], ["Status", "To Deliver & Bill"]],
-          prompts: [
-            { q: "Check stock availability", a: "Bhandari confirmed 100% of items on SO-2026-0744 are available in Main Store for immediate dispatch." },
-            { q: "Show overdue or pending orders", a: "BOS filters Sales Orders marked Overdue or To Deliver and Bill for today's dispatch queue." }
-          ]
-        },
-        {
-          n: "04", icon: "#i-truck", label: "Delivery Note", shortAgent: "Nidhi",
-          agent: "Bhandari & Nidhi · Fulfilment", role: "Confirms dispatch & billing readiness", avatar: "N", color: "#7DCA86",
-          status: "Dispatched · Ready to bill",
-          desc: "Records dispatched items, updates warehouse stock and prepares the order for customer billing.",
-          sample: [["Record", "DN-2026-0618"], ["Sales Order", "SO-2026-0744"], ["Delivered", "100% items"], ["Next step", "Sales Invoice"]],
-          prompts: [
-            { q: "Track dispatched vs pending", a: "Bhandari logged full dispatch on DN-2026-0618 and updated warehouse stock levels automatically." },
-            { q: "Ready for billing summary", a: "Nidhi flagged DN-2026-0618 as delivered and ready to convert into a customer bill." }
-          ]
-        }
-      ]
-    };
+  /* ---------- Scroll-driven AI-native Workflow Studio (no manual clicks) ---------- */
+  var ovSec = $("#overview"), ovTrack = $(".ov-track", ovSec), studio = $("[data-wf-studio]", ovSec);
+  if (ovSec && ovTrack && studio) {
+    var STAGES = [
+      {
+        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 0,
+        n: "01", icon: "#i-doc", label: "Material Request", shortAgent: "Bhandari",
+        agent: "Bhandari · Stock AI", role: "Checks stock & reorder thresholds", avatar: "B", color: "#EB9288",
+        status: "Draft · Internal demand",
+        desc: "Captures internal demand when stock dips below threshold or a project needs items, before suppliers are contacted.",
+        sample: [["Record", "MR-2026-0412"], ["Item group", "Raw Materials"], ["Warehouse", "Main Store"], ["Target", "3 days"]],
+        aiTitle: "Stock check & demand consolidation",
+        aiText: "Bhandari checks Main Store balances and open Stock Entries so teams only request items that are genuinely short."
+      },
+      {
+        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 1,
+        n: "02", icon: "#i-mail", label: "Request for Quotation", shortAgent: "Ask BOS",
+        agent: "Ask BOS · Procurement", role: "Matches items to past suppliers", avatar: "✦", color: "#F49426",
+        status: "Sent to 3 suppliers",
+        desc: "Sends item specifications and quantities to shortlisted suppliers to collect comparable pricing.",
+        sample: [["Record", "RFQ-2026-0198"], ["Suppliers", "3 invited"], ["Responses", "2 received"], ["From", "MR-2026-0412"]],
+        aiTitle: "Supplier matching & follow-up",
+        aiText: "Ask BOS surfaces verified suppliers from past Purchase Orders and flags RFQs still awaiting vendor quotes."
+      },
+      {
+        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 2,
+        n: "03", icon: "#i-quote", label: "Supplier Quotation", shortAgent: "Lekha",
+        agent: "Lekha · Accounts AI", role: "Compares unit rates & tax terms", avatar: "L", color: "#F9D460",
+        status: "Comparing 2 quotes",
+        desc: "Records vendor rates, lead times and tax breakdowns side by side before committing an order.",
+        sample: [["Record", "SQ-2026-0305"], ["Best rate", "₹1,42,000"], ["Variance", "-3.2% vs last"], ["Lead time", "4 business days"]],
+        aiTitle: "Rate comparison & variance check",
+        aiText: "Lekha highlights unit-rate differences and tax breakdowns across quotes against your recent Purchase Invoices."
+      },
+      {
+        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 3,
+        n: "04", icon: "#i-order", label: "Purchase Order", shortAgent: "Nidhi",
+        agent: "Nidhi · Billing AI", role: "Tracks commitments & approvals", avatar: "N", color: "#7DCA86",
+        status: "To Receive & Bill",
+        desc: "Confirms approved quantities, pricing and delivery schedule with the selected supplier.",
+        sample: [["Record", "PO-2026-0184"], ["Supplier", "Apex Industrial"], ["Order value", "₹1,42,000"], ["Approval", "Cleared · Sahay"]],
+        aiTitle: "Commitment & approval visibility",
+        aiText: "Nidhi and Sahay surface pending order approvals, committed spend and upcoming supplier delivery dates."
+      },
+      {
+        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 4,
+        n: "05", icon: "#i-receipt", label: "Purchase Receipt", shortAgent: "Bhandari",
+        agent: "Bhandari · Stock AI", role: "Reconciles received stock & batches", avatar: "B", color: "#EB9288",
+        status: "Received · 100%",
+        desc: "Logs incoming goods into the warehouse, updates stock balances and links deliveries to the Purchase Order.",
+        sample: [["Record", "PR-2026-0229"], ["Matched PO", "PO-2026-0184"], ["Qty status", "Full delivery"], ["Quality", "Inspection passed"]],
+        aiTitle: "Delivery & quality reconciliation",
+        aiText: "Bhandari flags short deliveries against the Purchase Order and links Serial & Batch or Quality Inspection records."
+      },
+      {
+        flow: "buying", flowLabel: "Buying workflow", flowSub: "6 procurement stages", flowTotal: 6, flowIdx: 5,
+        n: "06", icon: "#i-invoice", label: "Purchase Invoice", shortAgent: "Lekha",
+        agent: "Lekha & Nidhi · Finance AI", role: "3-way matches PO, Receipt & Bill", avatar: "L", color: "#F9D460",
+        status: "Matched · Ready to pay",
+        desc: "Records supplier billing against the Purchase Order and Receipt for clean accounts payable tracking.",
+        sample: [["Record", "PINV-2026-0511"], ["3-way match", "PO + PR + Inv"], ["Net payable", "₹1,42,000"], ["Due date", "Net 30"]],
+        aiTitle: "3-way match & payables summary",
+        aiText: "Lekha verifies billed quantities against the Purchase Order and Receipt while Nidhi groups upcoming Net 30 payables."
+      },
+      {
+        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 0,
+        n: "01", icon: "#i-user", label: "Customer", shortAgent: "Ask BOS",
+        agent: "Ask BOS · Selling", role: "Unifies customer orders & balances", avatar: "✦", color: "#F49426",
+        status: "Active account",
+        desc: "Centralises customer profiles, contacts and order history at the start of every sales cycle.",
+        sample: [["Customer", "Metro Retail Ltd"], ["Open orders", "2 active"], ["Credit status", "In good standing"], ["Workspace", "Selling"]],
+        aiTitle: "Account context & receivables check",
+        aiText: "Ask BOS pulls active Quotations and Sales Orders while Nidhi checks for any overdue customer balances."
+      },
+      {
+        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 1,
+        n: "02", icon: "#i-quote", label: "Quotation", shortAgent: "Ask BOS",
+        agent: "Ask BOS · Pricing", role: "Drafts proposals & tracks expiry", avatar: "✦", color: "#F49426",
+        status: "Open · Valid 14d",
+        desc: "Prepares itemised proposals with customer pricing, validity dates and commercial terms.",
+        sample: [["Record", "QTN-2026-0891"], ["Quote total", "₹2,85,000"], ["Valid until", "14 days"], ["Linked to", "Metro Retail Ltd"]],
+        aiTitle: "Proposal drafting & expiry tracking",
+        aiText: "Ask BOS references previous customer orders for pricing and highlights open Quotations nearing their valid-till date."
+      },
+      {
+        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 2,
+        n: "03", icon: "#i-order", label: "Sales Order", shortAgent: "Bhandari",
+        agent: "Bhandari · Stock AI", role: "Checks stock against demand", avatar: "B", color: "#EB9288",
+        status: "To Deliver and Bill",
+        desc: "Commits confirmed customer demand and tracks delivery and billing status across warehouses.",
+        sample: [["Record", "SO-2026-0744"], ["From quote", "QTN-2026-0891"], ["Stock check", "Available"], ["Status", "To Deliver & Bill"]],
+        aiTitle: "Stock readiness & fulfilment queue",
+        aiText: "Bhandari verifies warehouse availability against order quantities and surfaces Overdue or To Deliver and Bill orders."
+      },
+      {
+        flow: "selling", flowLabel: "Selling workflow", flowSub: "4 sales stages", flowTotal: 4, flowIdx: 3,
+        n: "04", icon: "#i-truck", label: "Delivery Note", shortAgent: "Nidhi",
+        agent: "Bhandari & Nidhi · Fulfilment", role: "Confirms dispatch & billing readiness", avatar: "N", color: "#7DCA86",
+        status: "Dispatched · Ready to bill",
+        desc: "Records dispatched items, updates warehouse stock and prepares the order for customer billing.",
+        sample: [["Record", "DN-2026-0618"], ["Sales Order", "SO-2026-0744"], ["Delivered", "100% items"], ["Next step", "Sales Invoice"]],
+        aiTitle: "Dispatch tracking & billing handoff",
+        aiText: "Bhandari logs delivered quantities to update stock, and Nidhi flags completed Delivery Notes ready for billing."
+      }
+    ];
 
-    var flowTabs = $$("[data-flow-tab]", studio);
+    var flowLabelEl = $("[data-wf-flow-label]", studio);
+    var flowSubEl = $("[data-wf-flow-sub]", studio);
+    var counterEl = $("[data-wf-counter]", studio);
     var nodesEl = $("[data-wf-nodes]", studio);
     var progEl = $("[data-wf-progress]", studio);
-    var playBtn = $("[data-wf-play]", studio);
+    var pulseEl = $("[data-wf-pulse]", studio);
     var recTypeEl = $("[data-wf-rec-type]", studio);
     var recStatusEl = $("[data-wf-rec-status]", studio);
     var titleEl = $("[data-wf-title]", studio);
     var descEl = $("[data-wf-desc]", studio);
     var sampleEl = $("[data-wf-sample]", studio);
-    var prevBtn = $("[data-wf-prev]", studio);
-    var nextBtn = $("[data-wf-next]", studio);
     var avatarEl = $("[data-wf-avatar]", studio);
     var agentEl = $("[data-wf-agent]", studio);
     var roleEl = $("[data-wf-role]", studio);
-    var wsLink = $("[data-wf-ws-link]", studio);
     var qEl = $("[data-wf-q]", studio);
     var aEl = $("[data-wf-a]", studio);
-    var promptsEl = $("[data-wf-prompts]", studio);
-    var formEl = $("[data-wf-form]", studio);
-    var inputEl = $("[data-wf-input]", studio);
 
-    var curFlow = "buying";
-    var curStep = 0;
-    var walkTimer = 0;
-    var typeTimer = 0;
+    var renderedFlow = "";
+    var lastGlobalIdx = -1;
+    var ovPinned = false;
+    var ovTicking = false;
 
-    function stopWalk() {
-      if (walkTimer) { clearInterval(walkTimer); walkTimer = 0; }
-      playBtn.setAttribute("aria-pressed", "false");
-      $("span", playBtn).textContent = "Run AI walkthrough";
-    }
-
-    function typeReply(question, answer) {
-      if (typeTimer) { clearInterval(typeTimer); typeTimer = 0; }
-      qEl.textContent = "You: " + question;
-      if (reduceMotion) { aEl.textContent = answer; return; }
-      aEl.textContent = "";
-      var idx = 0;
-      typeTimer = setInterval(function () {
-        idx += 3;
-        aEl.textContent = answer.slice(0, idx);
-        if (idx >= answer.length) { clearInterval(typeTimer); typeTimer = 0; }
-      }, 16);
-    }
-
-    function answerCustomQuestion(text, stage) {
-      var low = text.toLowerCase();
-      if (low.indexOf("stock") !== -1 || low.indexOf("warehouse") !== -1 || low.indexOf("qty") !== -1) {
-        return "Bhandari (Stock AI) checks live warehouse balances and open Stock Entries for " + stage.label + " (" + stage.sample[0][1] + ") so shortages are spotted early.";
-      }
-      if (low.indexOf("price") !== -1 || low.indexOf("rate") !== -1 || low.indexOf("tax") !== -1 || low.indexOf("bill") !== -1 || low.indexOf("invoice") !== -1) {
-        return "Lekha & Nidhi cross-check pricing, taxes and billing status on " + stage.sample[0][1] + " against linked records in Accounts.";
-      }
-      if (low.indexOf("approv") !== -1 || low.indexOf("status") !== -1) {
-        return stage.label + " (" + stage.sample[0][1] + ") is currently '" + stage.status + "'. In a live demo, BOS AI surfaces pending approvals and next actions.";
-      }
-      return stage.agent + " can inspect " + stage.sample[0][1] + " (" + stage.label + "), summarise linked records and highlight exceptions. Book a product demo to test Ask BOS on live data.";
-    }
-
-    function renderNodes() {
-      var list = FLOW_DATA[curFlow];
+    function renderFlowNodes(flow) {
+      renderedFlow = flow;
       nodesEl.innerHTML = "";
-      list.forEach(function (st, i) {
+      STAGES.filter(function (s) { return s.flow === flow; }).forEach(function (st) {
         var li = doc.createElement("li");
-        var btn = doc.createElement("button");
-        btn.type = "button";
-        btn.className = "wf-node-btn";
-        btn.setAttribute("role", "tab");
-        btn.setAttribute("aria-selected", String(i === curStep));
-        btn.tabIndex = i === curStep ? 0 : -1;
-        btn.innerHTML = '<span class="wf-node-n">' + st.n + '</span><span class="wf-node-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="' + st.icon + '"/></svg></span><span class="wf-node-t">' + st.label + '</span><span class="wf-node-ag">' + st.shortAgent + '</span>';
-        btn.addEventListener("click", function () { stopWalk(); selectStep(i, false); });
-        btn.addEventListener("keydown", function (e) {
-          var n = null;
-          if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % list.length;
-          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i - 1 + list.length) % list.length;
-          else if (e.key === "Home") n = 0;
-          else if (e.key === "End") n = list.length - 1;
-          if (n !== null) { e.preventDefault(); stopWalk(); selectStep(n, true); }
-        });
-        li.appendChild(btn);
+        li.className = "wf-node";
+        li.innerHTML = '<span class="wf-node-n">' + st.n + '</span><span class="wf-node-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="' + st.icon + '"/></svg></span><span class="wf-node-t">' + st.label + '</span><span class="wf-node-ag">' + st.shortAgent + '</span>';
         nodesEl.appendChild(li);
       });
     }
 
-    function selectStep(idx, focusBtn) {
-      var list = FLOW_DATA[curFlow];
-      curStep = Math.max(0, Math.min(idx, list.length - 1));
-      var st = list[curStep];
-      var btns = $$(".wf-node-btn", nodesEl);
-      btns.forEach(function (b, i) {
-        var on = i === curStep;
-        b.setAttribute("aria-selected", String(on));
-        b.classList.toggle("is-done", i < curStep);
-        b.tabIndex = on ? 0 : -1;
+    function applyStage(globalIdx, flowProgress) {
+      var st = STAGES[globalIdx];
+      studio.setAttribute("data-active-flow", st.flow);
+      if (renderedFlow !== st.flow) renderFlowNodes(st.flow);
+
+      var pct = Math.max(0, Math.min(flowProgress, 1));
+      progEl.style.transform = "scaleX(" + pct.toFixed(3) + ")";
+      if (pulseEl) pulseEl.style.left = (pct * 100).toFixed(2) + "%";
+
+      if (globalIdx === lastGlobalIdx) return;
+      lastGlobalIdx = globalIdx;
+
+      flowLabelEl.textContent = st.flowLabel;
+      flowSubEl.textContent = st.flowSub;
+      counterEl.textContent = (globalIdx < 9 ? "0" : "") + (globalIdx + 1) + " / " + STAGES.length;
+
+      var nodeEls = $$(".wf-node", nodesEl);
+      nodeEls.forEach(function (el, i) {
+        el.classList.toggle("is-active", i === st.flowIdx);
+        el.classList.toggle("is-done", i < st.flowIdx);
       });
-      if (focusBtn && btns[curStep]) btns[curStep].focus();
 
-      var ratio = list.length > 1 ? curStep / (list.length - 1) : 1;
-      progEl.style.transform = "scaleX(" + ratio.toFixed(3) + ")";
-
-      recTypeEl.textContent = (curFlow === "buying" ? "Buying · " : "Selling · ") + st.n + " / 0" + list.length;
+      recTypeEl.textContent = (st.flow === "buying" ? "Buying · " : "Selling · ") + st.n + " / 0" + st.flowTotal;
       recStatusEl.textContent = st.status;
       titleEl.textContent = st.n + " · " + st.label;
       descEl.textContent = st.desc;
@@ -691,75 +631,56 @@
         return '<div class="wf-rec-kv"><span>' + kv[0] + '</span><b>' + kv[1] + '</b></div>';
       }).join("");
 
-      prevBtn.disabled = curStep === 0;
-      nextBtn.disabled = curStep === list.length - 1;
-
       avatarEl.textContent = st.avatar;
       avatarEl.style.background = st.color;
       agentEl.textContent = st.agent;
       roleEl.textContent = st.role;
-      wsLink.setAttribute("data-ws", curFlow);
-      wsLink.firstChild.textContent = "Open " + (curFlow === "buying" ? "Buying" : "Selling") + " workspace ";
-
-      promptsEl.innerHTML = "";
-      st.prompts.forEach(function (p, pi) {
-        var c = doc.createElement("button");
-        c.type = "button";
-        c.className = "wf-prompt-chip";
-        c.setAttribute("aria-pressed", String(pi === 0));
-        c.textContent = p.q;
-        c.addEventListener("click", function () {
-          stopWalk();
-          $$(".wf-prompt-chip", promptsEl).forEach(function (x) { x.setAttribute("aria-pressed", String(x === c)); });
-          typeReply(p.q, p.a);
-        });
-        promptsEl.appendChild(c);
-      });
-      typeReply(st.prompts[0].q, st.prompts[0].a);
+      qEl.textContent = st.aiTitle;
+      aEl.textContent = st.aiText;
     }
 
-    function setFlow(flow) {
-      curFlow = flow;
-      studio.setAttribute("data-active-flow", flow);
-      flowTabs.forEach(function (t) { t.setAttribute("aria-selected", String(t.getAttribute("data-flow-tab") === flow)); });
-      curStep = 0;
-      renderNodes();
-      selectStep(0, false);
+    function ovTop() { return ovTrack.getBoundingClientRect().top + window.scrollY; }
+    function ovTotal() { return ovTrack.offsetHeight - window.innerHeight; }
+
+    function ovEval() {
+      var want = window.innerWidth > 960 && window.innerHeight >= 680;
+      ovSec.classList.toggle("pin", want);
+      if (want) {
+        var avail = window.innerHeight - 76 - 12;
+        if ($(".ov-stick .wrap", ovSec).offsetHeight > avail) {
+          ovSec.classList.remove("pin");
+          want = false;
+        }
+      }
+      ovPinned = want;
+      ovUpdate();
     }
 
-    flowTabs.forEach(function (t) {
-      t.addEventListener("click", function () { stopWalk(); setFlow(t.getAttribute("data-flow-tab")); });
-    });
+    function ovUpdate() {
+      var p = 0;
+      if (ovPinned) {
+        var total = ovTotal();
+        p = total > 0 ? Math.min(Math.max((window.scrollY - ovTop()) / total, 0), 1) : 0;
+      } else {
+        var r = ovSec.getBoundingClientRect();
+        var span = r.height + window.innerHeight * 0.4;
+        p = span > 0 ? Math.min(Math.max((window.innerHeight * 0.7 - r.top) / span, 0), 1) : 0;
+      }
+      var idx = Math.min(STAGES.length - 1, Math.floor(p * STAGES.length));
+      var st = STAGES[idx];
+      var segStart = (idx - st.flowIdx) / STAGES.length;
+      var segSpan = st.flowTotal / STAGES.length;
+      var flowP = segSpan > 0 ? (p - segStart) / segSpan : 0;
+      applyStage(idx, flowP);
+    }
 
-    prevBtn.addEventListener("click", function () { stopWalk(); selectStep(curStep - 1, false); });
-    nextBtn.addEventListener("click", function () { stopWalk(); selectStep(curStep + 1, false); });
-
-    playBtn.addEventListener("click", function () {
-      if (walkTimer) { stopWalk(); return; }
-      playBtn.setAttribute("aria-pressed", "true");
-      $("span", playBtn).textContent = "Pause walkthrough";
-      walkTimer = setInterval(function () {
-        var len = FLOW_DATA[curFlow].length;
-        selectStep((curStep + 1) % len, false);
-      }, 2800);
-    });
-
-    wsLink.addEventListener("click", function () {
-      var tab = $("#tab-" + curFlow);
-      if (tab) explorer.select(tab, false);
-    });
-
-    formEl.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var q = inputEl.value.trim();
-      if (!q) return;
-      stopWalk();
-      $$(".wf-prompt-chip", promptsEl).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-      var st = FLOW_DATA[curFlow][curStep];
-      typeReply(q, answerCustomQuestion(q, st));
-      inputEl.value = "";
-    });
-
-    setFlow("buying");
+    window.addEventListener("scroll", function () {
+      if (ovTicking) return;
+      ovTicking = true;
+      requestAnimationFrame(function () { ovTicking = false; ovUpdate(); });
+    }, { passive: true });
+    window.addEventListener("resize", ovEval);
+    window.addEventListener("load", ovEval);
+    ovEval();
   }
 })();
