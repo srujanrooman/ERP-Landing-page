@@ -109,7 +109,63 @@
       <p class="lede">As businesses grow, information can become spread across purchasing, sales, accounts, inventory and operational teams. AICXO ERP brings these areas into a <strong>structured workspace</strong> with dedicated <strong>module navigation</strong> and <strong>report entry points</strong>.</p>
       <a class="btn btn-primary" href="#enquiry" data-enquiry="demo">See AICXO ERP in a Product Demo <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="flows"><article class="wf wf-buy reveal"><header><span class="wf-tag">Buying</span><h3>Buying workflow</h3><p>The order in which the reviewed Buying workspace lists its records.</p></header><ol class="wf-steps"><li style="--i:0"><span class="wf-n">01</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg></span><span class="wf-t">Material Request</span></li><li style="--i:1"><span class="wf-n">02</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg></span><span class="wf-t">RFQ</span><span class="wf-s">Request for Quotation</span></li><li style="--i:2"><span class="wf-n">03</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-quote"/></svg></span><span class="wf-t">Supplier Quotation</span></li><li style="--i:3"><span class="wf-n">04</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-order"/></svg></span><span class="wf-t">Purchase Order</span></li><li style="--i:4"><span class="wf-n">05</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-receipt"/></svg></span><span class="wf-t">Purchase Receipt</span></li><li style="--i:5"><span class="wf-n">06</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-invoice"/></svg></span><span class="wf-t">Purchase Invoice</span></li></ol></article><article class="wf wf-sell reveal"><header><span class="wf-tag">Selling</span><h3>Selling workflow</h3><p>The order in which the reviewed Selling workspace lists its records.</p></header><ol class="wf-steps"><li style="--i:0"><span class="wf-n">01</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg></span><span class="wf-t">Customer</span></li><li style="--i:1"><span class="wf-n">02</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-quote"/></svg></span><span class="wf-t">Quotation</span></li><li style="--i:2"><span class="wf-n">03</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-order"/></svg></span><span class="wf-t">Sales Order</span></li><li style="--i:3"><span class="wf-n">04</span><span class="wf-ic"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-truck"/></svg></span><span class="wf-t">Delivery Note</span></li></ol></article></div>
+    <div class="wf-studio reveal" data-wf-studio>
+      <div class="wf-studio-bar">
+        <div class="wf-switch" role="tablist" aria-label="Select workflow pipeline">
+          <button type="button" class="wf-sw-btn" role="tab" aria-selected="true" data-flow-tab="buying"><span class="wf-sw-dot"></span>Buying workflow <small>6 stages</small></button>
+          <button type="button" class="wf-sw-btn" role="tab" aria-selected="false" data-flow-tab="selling"><span class="wf-sw-dot wf-sw-dot-sell"></span>Selling workflow <small>4 stages</small></button>
+        </div>
+        <div class="wf-studio-actions">
+          <span class="wf-ai-pill"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>BOS AI-Native</span>
+          <button type="button" class="wf-play" data-wf-play aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg><span>Run AI walkthrough</span></button>
+        </div>
+      </div>
+
+      <div class="wf-rail-wrap">
+        <div class="wf-rail" aria-hidden="true"><i data-wf-progress></i></div>
+        <ol class="wf-nodes" data-wf-nodes role="tablist" aria-label="Workflow stages"></ol>
+      </div>
+
+      <div class="wf-workbench" aria-live="polite">
+        <div class="wf-record-card">
+          <div class="wf-rec-head">
+            <span class="wf-rec-eyebrow" data-wf-rec-type>Material Request</span>
+            <span class="wf-rec-status" data-wf-rec-status>Pending review</span>
+          </div>
+          <h3 class="wf-rec-title" data-wf-title>01 · Material Request</h3>
+          <p class="wf-rec-desc" data-wf-desc></p>
+          <div class="wf-rec-sample" data-wf-sample></div>
+          <div class="wf-rec-nav">
+            <button type="button" class="wf-nav-btn" data-wf-prev>← Previous stage</button>
+            <button type="button" class="wf-nav-btn wf-nav-next" data-wf-next>Next stage →</button>
+          </div>
+        </div>
+
+        <div class="wf-copilot">
+          <div class="wf-cop-head">
+            <span class="wf-cop-avatar" data-wf-avatar>B</span>
+            <div>
+              <strong class="wf-cop-agent" data-wf-agent>Bhandari · Stock AI</strong>
+              <span class="wf-cop-role" data-wf-role>Monitoring inventory &amp; reorder signals</span>
+            </div>
+            <a class="wf-cop-ws" href="#workspaces" data-wf-ws-link>Open workspace <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+          </div>
+
+          <div class="wf-cop-stream" data-wf-stream>
+            <div class="wf-cop-q" data-wf-q></div>
+            <div class="wf-cop-a" data-wf-a></div>
+          </div>
+
+          <div class="wf-cop-chips" data-wf-prompts aria-label="Suggested AI prompts"></div>
+
+          <form class="wf-cop-form" data-wf-form>
+            <label class="sr-only" for="wf-ask-input">Ask BOS AI about this workflow stage</label>
+            <input id="wf-ask-input" type="text" data-wf-input placeholder="Ask BOS about this stage (e.g. stock, pricing, approvals)…" autocomplete="off">
+            <button type="submit" class="wf-cop-send"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg><span>Ask BOS</span></button>
+          </form>
+        </div>
+      </div>
+    </div>
     <p class="pull reveal">Understand the movement of purchasing and sales records across their documented workflows.</p>
   </div>
 </section>
