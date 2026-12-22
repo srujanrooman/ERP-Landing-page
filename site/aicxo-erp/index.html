@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/logos/Rooman_Shield_Icon_192px.png">
   <link rel="apple-touch-icon" href="assets/logos/Rooman_Shield_Icon_180px.png">
   <link rel="preload" href="assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=v29-nomedia-auto">
+  <link rel="stylesheet" href="assets/css/styles.css?v=v30-doc-motion">
   <script>document.documentElement.classList.add("js");</script>
   <script type="application/ld+json">
   {
@@ -283,9 +283,9 @@
     </section>
 
     <!-- =========================================================
-         CHAPTER 05 — PRODUCT IN MOTION (Pinned Scroll-Driven Experience)
+         PRODUCT IN MOTION — Animated ERP Document Journey (No Screenshots)
          ========================================================= -->
-    <section class="ch-pin ch-motion" id="ch-05" aria-labelledby="motion-title">
+    <section class="ch-pin ch-motion" id="ch-05" data-m-tone="navy" aria-labelledby="motion-title">
       <div class="pin-track motion-track">
         <div class="pin-sticky motion-sticky">
           <div class="shell motion-wrap">
@@ -294,40 +294,65 @@
                 <span class="eyebrow"><i></i> PRODUCT IN MOTION</span>
                 <h2 id="motion-title">See how the<br><span>work moves.</span></h2>
               </div>
-              <p class="ch-lead">Follow all 10 documented stages automatically across Buying and Selling alongside their genuine workspace screens.</p>
+              <p class="ch-lead">Follow the documented stages automatically across Buying and Selling as each ERP record connects to the next.</p>
             </div>
 
-            <div class="motion-shell">
-              <div class="motion-topbar">
+            <div class="dm-shell">
+              <!-- Journey Selectors (No media-player controls or progress bars) -->
+              <div class="dm-topbar">
                 <div class="motion-switch" role="tablist" aria-label="Select product journey">
                   <button type="button" class="m-sw active" role="tab" aria-selected="true" data-mflow="buying">A · Buying journey</button>
                   <button type="button" class="m-sw" role="tab" aria-selected="false" data-mflow="selling">B · Selling journey</button>
                 </div>
-                <div class="motion-prog-group">
-                  <span class="motion-seq" id="mSeq">Material Request</span>
-                  <div class="m-global-bar" aria-hidden="true"><i id="mGlobalBar"></i></div>
+                <div class="dm-bridge-pill" id="dmBridge">Buying workspace</div>
+              </div>
+
+              <!-- Wide Animated Document Journey Stage -->
+              <div class="dm-stage" id="dmStage" aria-live="polite">
+                <div class="dm-wm" id="dmWm" aria-hidden="true"></div>
+
+                <!-- Animated workflow connector track (SVG paths drawn smoothly) -->
+                <div class="dm-flow-canvas" id="dmCanvas">
+                  <!-- Previous document ghost (desktop) -->
+                  <div class="dm-ghost dm-ghost-prev" id="dmPrevGhost" aria-hidden="true">
+                    <span class="dm-ghost-k">PREVIOUS</span>
+                    <b id="dmPrevName"></b>
+                  </div>
+
+                  <!-- Left animated SVG connector -->
+                  <svg class="dm-conn dm-conn-l" viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="0" y1="12" x2="120" y2="12" class="dm-conn-base"/>
+                    <line x1="0" y1="12" x2="120" y2="12" class="dm-conn-pulse"/>
+                  </svg>
+
+                  <!-- Central Active Document Illustration / Special Purchase Receipt Scene -->
+                  <div class="dm-center" id="dmCenter"></div>
+
+                  <!-- Right animated SVG connector -->
+                  <svg class="dm-conn dm-conn-r" viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="0" y1="12" x2="120" y2="12" class="dm-conn-base"/>
+                    <line x1="0" y1="12" x2="120" y2="12" class="dm-conn-pulse dm-conn-delay"/>
+                  </svg>
+
+                  <!-- Next document ghost (desktop) -->
+                  <div class="dm-ghost dm-ghost-next" id="dmNextGhost" aria-hidden="true">
+                    <span class="dm-ghost-k">NEXT</span>
+                    <b id="dmNextName"></b>
+                  </div>
+                </div>
+
+                <!-- Active Document Readout -->
+                <div class="dm-readout" id="dmReadout">
+                  <div class="dm-readout-head">
+                    <span class="dm-doc-tag" id="dmTag">BUYING</span>
+                    <h3 id="dmTitle">Material Request</h3>
+                  </div>
+                  <p id="dmDesc">Internal record entry point capturing requested items and quantities ahead of supplier outreach.</p>
                 </div>
               </div>
 
-              <div class="motion-grid">
-                <div class="motion-list-wrap">
-                  <div class="motion-rail" aria-hidden="true"><i id="mRailFill"></i></div>
-                  <div class="motion-list" id="motionList" role="tablist" aria-label="Journey stages"></div>
-                </div>
-                <div class="motion-preview" id="motionPreview" aria-live="polite">
-                  <div class="frame-bar">
-                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span id="mBarTitle">AICXO ERP · Buying</span>
-                    <span class="demo-tag">ILLUSTRATIVE DATA</span>
-                  </div>
-                  <img id="mImg" src="assets/img/buying.webp" width="1600" height="819" alt="AICXO ERP Buying workspace demonstration" loading="lazy" decoding="async">
-                  <div class="motion-caption">
-                    <span class="m-cap-k" id="mCapK">BUYING · LINKED RECORD</span>
-                    <strong id="mCapTitle">Material Request</strong>
-                    <p id="mCapText"></p>
-                  </div>
-                </div>
-              </div>
+              <!-- Document Stage Selector Rail -->
+              <div class="dm-steps" id="dmSteps" role="tablist" aria-label="Document stages"></div>
             </div>
           </div>
         </div>
@@ -619,6 +644,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=v29-nomedia-auto"></script>
+  <script src="assets/js/main.js?v=v30-doc-motion"></script>
 </body>
 </html>

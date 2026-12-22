@@ -263,77 +263,356 @@
     el._gxTimer = setTimeout(function () { el.classList.remove(cls); }, ms || 480);
   }
 
-  /* ---------- Chapter 05 Pinned Scroll-Driven Product in Motion ---------- */
-  var motionListEl = $("#motionList"), motionFlow = "buying", lastMotionGlobal = -1;
-  function setMotionGlobal(gIdx, animate) {
-    gIdx = Math.max(0, Math.min(JOURNEY.length - 1, gIdx));
-    if (gIdx === lastMotionGlobal && animate) return;
-    var isInit = lastMotionGlobal === -1;
-    var isForward = isInit || gIdx > lastMotionGlobal;
-    lastMotionGlobal = gIdx;
+  /* ---------- PRODUCT IN MOTION — Screenshot-Free Animated Document Journeys ---------- */
+  var DOC_ICONS = {
+    request: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>',
+    rfq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>',
+    quote: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+    order: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>',
+    invoice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2-3-2z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    customer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    delivery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="11" rx="2"/><path d="M15 9h4l4 4v4h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+    analytics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg>',
+    warehouse: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20 24 8l18 12v20H6z"/><path d="M14 40V26h20v14"/><path d="M14 32h20"/></svg>'
+  };
 
-    var st = JOURNEY[gIdx];
-    var mTones = ["navy", "navy", "orange", "orange", "red", "green", "navy", "navy", "orange", "green"];
-    var ch5 = $("#ch-05");
-    if (ch5) ch5.setAttribute("data-m-tone", mTones[gIdx] || "navy");
-    motionFlow = st.flow;
-    $$(".m-sw").forEach(function (b) {
-      var on = b.getAttribute("data-mflow") === motionFlow;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-selected", String(on));
-    });
+  var DOC_JOURNEYS = {
+    buying: [
+      {
+        title: "Material Request",
+        docType: "INTERNAL REQUEST",
+        stamp: "REQUESTED",
+        bridge: "Buying workspace",
+        tone: "navy",
+        icon: "request",
+        footLeft: "Start of Buying sequence",
+        footRight: "Item demand",
+        desc: "Internal record entry point capturing requested items and quantities ahead of supplier outreach.",
+        dur: 3000
+      },
+      {
+        title: "Request for Quotation",
+        docType: "SUPPLIER OUTREACH",
+        stamp: "ISSUED",
+        bridge: "Buying workspace",
+        tone: "navy",
+        icon: "rfq",
+        footLeft: "Shortlisted suppliers",
+        footRight: "Quote request",
+        desc: "Documented step for issuing item requirements to shortlisted suppliers.",
+        dur: 3000
+      },
+      {
+        title: "Supplier Quotation",
+        docType: "VENDOR PRICING",
+        stamp: "COMPARED",
+        bridge: "Buying workspace",
+        tone: "orange",
+        icon: "quote",
+        footLeft: "Rates & commercial terms",
+        footRight: "Comparison report",
+        desc: "Entry point for recording received supplier prices and commercial terms side by side.",
+        dur: 3000
+      },
+      {
+        title: "Purchase Order",
+        docType: "PROCUREMENT ORDER",
+        stamp: "ORDERED",
+        bridge: "Buying workspace",
+        tone: "orange",
+        icon: "order",
+        footLeft: "Suppliers & delivery schedule",
+        footRight: "Order record",
+        desc: "Procurement record listing ordered items, suppliers and expected delivery schedules.",
+        dur: 3000
+      },
+      {
+        title: "Purchase Receipt",
+        docType: "INCOMING RECEIPT",
+        stamp: "BUYING ↔ STOCK",
+        bridge: "Buying ↔ Stock",
+        tone: "red",
+        icon: "receipt",
+        special: "receipt",
+        footLeft: "Warehouse stock ledger",
+        footRight: "Incoming delivery",
+        desc: "Receiving entry point visible in both Buying and Stock navigation. Links incoming deliveries with warehouse stock records.",
+        dur: 4200
+      },
+      {
+        title: "Purchase Invoice",
+        docType: "SUPPLIER BILLING",
+        stamp: "RECORDED",
+        bridge: "Buying ↔ Accounts",
+        tone: "green",
+        icon: "invoice",
+        footLeft: "Accounts payable entry",
+        footRight: "Purchase Register",
+        desc: "Supplier billing entry point connecting procurement with the Accounts workspace.",
+        dur: 3200
+      }
+    ],
+    selling: [
+      {
+        title: "Customer",
+        docType: "ACCOUNT PROFILE",
+        stamp: "ACTIVE",
+        bridge: "Selling workspace",
+        tone: "navy",
+        icon: "customer",
+        footLeft: "Start of Selling sequence",
+        footRight: "Customer record",
+        desc: "Customer profile and contact entry point at the start of the Selling cycle.",
+        dur: 3000
+      },
+      {
+        title: "Quotation",
+        docType: "SALES PROPOSAL",
+        stamp: "PROPOSED",
+        bridge: "Selling workspace",
+        tone: "navy",
+        icon: "quote",
+        footLeft: "Validity & trends report",
+        footRight: "Sales quote",
+        desc: "Sales proposal entry point listed before confirmed orders, linked with Quotation Trends.",
+        dur: 3000
+      },
+      {
+        title: "Sales Order",
+        docType: "CONFIRMED ORDER",
+        stamp: "SCHEDULED",
+        bridge: "Selling workspace",
+        tone: "orange",
+        icon: "order",
+        footLeft: "Delivery & billing status",
+        footRight: "Order queue",
+        desc: "Confirmed order record showing statuses such as Overdue and To Deliver and Bill.",
+        dur: 3100
+      },
+      {
+        title: "Delivery Note",
+        docType: "DISPATCH RECORD",
+        stamp: "SELLING ↔ STOCK",
+        bridge: "Selling ↔ Stock",
+        tone: "green",
+        icon: "delivery",
+        footLeft: "Warehouse dispatch entry",
+        footRight: "Stock movement",
+        desc: "Dispatch record entry point visible across both Selling and Stock workspaces.",
+        dur: 3300
+      },
+      {
+        title: "Sales Analytics",
+        docType: "SALES REPORT",
+        stamp: "OVERVIEW",
+        bridge: "Selling reports",
+        tone: "green",
+        icon: "analytics",
+        chart: true,
+        footLeft: "Report navigation shortcut",
+        footRight: "Selling analytics",
+        desc: "Built-in report shortcut available inside Selling navigation for reviewing sales performance trends.",
+        dur: 3400
+      }
+    ]
+  };
 
-    var items = JOURNEY.filter(function (j) { return j.flow === motionFlow; });
-    var localIdx = items.indexOf(st);
+  function buildStandardSheet(st) {
+    var mid = st.chart
+      ? '<svg class="dm-chart" viewBox="0 0 320 74" aria-hidden="true">' +
+          '<rect x="16" y="42" width="34" height="28"/>' +
+          '<rect x="74" y="28" width="34" height="42"/>' +
+          '<rect x="132" y="34" width="34" height="36"/>' +
+          '<rect x="190" y="18" width="34" height="52" class="bar-hi"/>' +
+          '<rect x="248" y="10" width="34" height="60" class="bar-hi"/>' +
+          '<path d="M33 40 L91 26 L149 32 L207 16 L265 8"/>' +
+        '</svg>'
+      : '<div class="dm-lines" aria-hidden="true">' +
+          '<div class="dm-row is-accent"><b></b><i class="w-md"></i><i class="w-sm"></i></div>' +
+          '<div class="dm-row"><b></b><i class="w-lg"></i><i></i></div>' +
+          '<div class="dm-row"><b></b><i class="w-md"></i><i class="w-sm"></i></div>' +
+        '</div>';
 
-    if (motionListEl) {
-      motionListEl.innerHTML = "";
-      items.forEach(function (it, i) {
+    return (
+      '<div class="dm-sheet-wrap">' +
+        '<div class="dm-sheet">' +
+          '<div class="dm-sheet-head">' +
+            '<div class="dm-sheet-id">' +
+              '<span class="dm-sheet-ico">' + (DOC_ICONS[st.icon] || "") + '</span>' +
+              '<div class="dm-sheet-label"><small>' + st.docType + '</small><strong>' + st.title + '</strong></div>' +
+            '</div>' +
+            '<span class="dm-stamp">' + st.stamp + '</span>' +
+          '</div>' +
+          mid +
+          '<div class="dm-sheet-foot"><span>' + st.footLeft + '</span><span>' + st.footRight + '</span></div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildReceiptScene() {
+    return (
+      '<div class="dm-receipt-scene">' +
+        '<div class="dm-node dm-node-po">' +
+          DOC_ICONS.order +
+          '<small>BUYING</small>' +
+          '<b>Purchase Order</b>' +
+        '</div>' +
+        '<svg class="dm-link-svg" viewBox="0 0 52 32" aria-hidden="true">' +
+          '<line x1="0" y1="16" x2="52" y2="16" class="dm-link-line"/>' +
+        '</svg>' +
+        '<div class="dm-node dm-node-pr">' +
+          DOC_ICONS.delivery +
+          '<small>RECEIVING ENTRY</small>' +
+          '<b>Purchase Receipt</b>' +
+        '</div>' +
+        '<svg class="dm-link-svg" viewBox="0 0 52 32" aria-hidden="true">' +
+          '<line x1="0" y1="16" x2="52" y2="16" class="dm-link-line to-stock"/>' +
+        '</svg>' +
+        '<div class="dm-node dm-node-stock">' +
+          DOC_ICONS.warehouse +
+          '<small>STOCK LEDGER</small>' +
+          '<b>Warehouse</b>' +
+        '</div>' +
+        '<div class="dm-bridge-caption"><i></i>Incoming delivery linked to warehouse stock records</div>' +
+      '</div>'
+    );
+  }
+
+  (function initDocMotion() {
+    var sec = $("#ch-05");
+    var stage = $("#dmStage");
+    var center = $("#dmCenter");
+    var wm = $("#dmWm");
+    var bridge = $("#dmBridge");
+    var prevName = $("#dmPrevName");
+    var nextName = $("#dmNextName");
+    var tagEl = $("#dmTag");
+    var titleEl = $("#dmTitle");
+    var descEl = $("#dmDesc");
+    var stepsWrap = $("#dmSteps");
+    var swBtns = $$(".m-sw", sec);
+    if (!sec || !stage || !center) return;
+
+    var flow = "buying";
+    var idx = 0;
+    var inView = false;
+    var pageHidden = document.hidden;
+    var motionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+    var reduced = !!motionMQ.matches;
+    var timerId = null;
+
+    function clearTimer() {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+    }
+
+    function renderSteps(list) {
+      if (!stepsWrap) return;
+      stepsWrap.innerHTML = "";
+      list.forEach(function (st, i) {
         var b = doc.createElement("button");
         b.type = "button";
-        b.className = "m-item" + (i === localIdx ? " active" : "");
-        b.innerHTML = "<span>0" + (i + 1) + "</span><b>" + it.title + "</b>";
-        b.addEventListener("click", function () {
-          var targetGlobal = JOURNEY.indexOf(it);
-          setMotionGlobal(targetGlobal, true);
-        });
-        motionListEl.appendChild(b);
+        b.className = "dm-step" + (i === idx ? " active" : "");
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", String(i === idx));
+        b.textContent = st.title;
+        b.addEventListener("click", function () { show(i, true); });
+        stepsWrap.appendChild(b);
       });
     }
 
-    var seq = $("#mSeq"), rail = $("#mRailFill"), gBar = $("#mGlobalBar"), capK = $("#mCapK");
-    if (seq) seq.textContent = st.title;
-    if (rail) rail.style.transform = "scaleY(" + ((localIdx + 1) / items.length).toFixed(3) + ")";
-    if (gBar) gBar.style.transform = "scaleX(" + ((gIdx + 1) / JOURNEY.length).toFixed(3) + ")";
-    if (capK) capK.textContent = (motionFlow === "buying" ? "BUYING" : "SELLING") + " · LINKED RECORD";
-
-    $("#mBarTitle").textContent = "AICXO ERP · " + (motionFlow === "buying" ? "Buying" : "Selling") + " · " + st.title;
-    $("#mImg").src = st.img;
-    $("#mImg").alt = "AICXO ERP " + st.title + " workspace view";
-    $("#mCapTitle").textContent = st.title;
-    $("#mCapText").textContent = st.desc + " " + st.note;
-
-    if (!isInit && animate) {
-      var prev = $("#motionPreview");
-      if (prev) {
-        prev.classList.remove("is-flip-fwd", "is-flip-rev");
-        void prev.offsetWidth;
-        prev.classList.add(isForward ? "is-flip-fwd" : "is-flip-rev");
-        clearTimeout(prev._gxTimer);
-        prev._gxTimer = setTimeout(function () {
-          prev.classList.remove("is-flip-fwd", "is-flip-rev");
-        }, 480);
-      }
+    function schedule() {
+      clearTimer();
+      if (reduced || !inView || pageHidden) return;
+      var list = DOC_JOURNEYS[flow];
+      var dur = (list[idx] && list[idx].dur) || 3000;
+      timerId = setTimeout(function () {
+        timerId = null;
+        show((idx + 1) % list.length, true);
+      }, dur);
     }
-  }
-  $$(".m-sw").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var targetFlow = btn.getAttribute("data-mflow");
-      var firstIdx = JOURNEY.findIndex(function (j) { return j.flow === targetFlow; });
-      if (firstIdx >= 0) setMotionGlobal(firstIdx, true);
+
+    function show(nextIdx, animate) {
+      var list = DOC_JOURNEYS[flow];
+      idx = ((nextIdx % list.length) + list.length) % list.length;
+      var st = list[idx];
+      var prev = list[(idx - 1 + list.length) % list.length];
+      var next = list[(idx + 1) % list.length];
+
+      sec.setAttribute("data-m-tone", st.tone || "navy");
+      if (bridge) bridge.textContent = st.bridge;
+      if (prevName) prevName.textContent = prev.title;
+      if (nextName) nextName.textContent = next.title;
+      if (tagEl) tagEl.textContent = flow === "buying" ? "BUYING JOURNEY" : "SELLING JOURNEY";
+      if (titleEl) titleEl.textContent = st.title;
+      if (descEl) descEl.textContent = st.desc;
+      if (wm) wm.innerHTML = DOC_ICONS[st.icon] || "";
+
+      center.innerHTML = st.special === "receipt" ? buildReceiptScene() : buildStandardSheet(st);
+      renderSteps(list);
+
+      if (animate && !reduced) {
+        stage.classList.remove("is-swapping");
+        void stage.offsetWidth;
+        stage.classList.add("is-swapping");
+      }
+      schedule();
+    }
+
+    swBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-mflow");
+        if (!DOC_JOURNEYS[target]) return;
+        flow = target;
+        swBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        show(0, true);
+      });
     });
-  });
-  setMotionGlobal(0, false);
+
+    document.addEventListener("visibilitychange", function () {
+      pageHidden = document.hidden;
+      if (pageHidden) clearTimer();
+      else if (inView && !reduced) schedule();
+    });
+
+    if (motionMQ.addEventListener) {
+      motionMQ.addEventListener("change", function (ev) {
+        reduced = !!ev.matches;
+        if (reduced) clearTimer();
+        else if (inView && !pageHidden) schedule();
+      });
+    }
+
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            if (!inView) {
+              inView = true;
+              schedule();
+            }
+          } else if (inView) {
+            inView = false;
+            clearTimer();
+          }
+        });
+      }, { threshold: 0.16 });
+      io.observe(sec);
+    } else {
+      inView = true;
+      schedule();
+    }
+
+    show(0, false);
+  })();
 
   /* ---------- Chapter 06 BOS-AI Command Experience ---------- */
   var cmdTabs = $$(".cmd-tab"), lastAi = -1;
@@ -637,22 +916,6 @@
   });
   wsJumpBtns.forEach(function (btn, i) {
     btn.addEventListener("click", function () { if (wsDeck) wsDeck.notify(i); });
-  });
-
-  var motionDeck = createAutoDeck({
-    section: "#ch-05",
-    slot: "#motionAutoSlot",
-    label: "product stage",
-    count: JOURNEY.length,
-    interval: 3300,
-    onChange: function (i) { setMotionGlobal(i, true); }
-  });
-  $$(".m-sw").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var targetFlow = btn.getAttribute("data-mflow");
-      var firstIdx = JOURNEY.findIndex(function (j) { return j.flow === targetFlow; });
-      if (firstIdx >= 0 && motionDeck) motionDeck.notify(firstIdx);
-    });
   });
 
   var aiDeck = createAutoDeck({
